@@ -1,0 +1,91 @@
+@page "/questions/{Id:int}"
+@using System.ComponentModel.DataAnnotations
+@using TodoServerApp.Data.Models
+@using TodoServerApp.Data.Services
+@inject ForumService Forum
+@inject NavigationManager Navigation
+
+<PageTitle>Обсуждение</PageTitle>
+
+@if (question == null)
+{
+    <h1>Вопрос не найден</h1>
+    <a href="/">Вернуться к вопросам</a>
+}
+else
+{
+    <h1>@question.Title</h1>
+    <p>@question.Text</p>
+    <p>Автор: @question.Author.Name</p>
+    <p>Дата: @question.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+    <p>Рейтинг: @question.Rating</p>
+    <button class="btn btn-sm btn-outline-success" @onclick="() => Forum.VoteQuestion(question.Id, 1)">+1</button>
+    <button class="btn btn-sm btn-outline-danger" @onclick="() => Forum.VoteQuestion(question.Id, -1)">-1</button>
+
+    <hr />
+    <h2>Ответы</h2>
+
+    @if (question.Answers.All(answer => answer.IsHidden))
+    {
+        <p>Ответов пока нет.</p>
+    }
+    else
+    {
+        @foreach (Answer answer in question.Answers.Where(answer => !answer.IsHidden))
+        {
+            <div class="card mb-2">
+                <div class="card-body">
+                    <p>@answer.Text</p>
+                    <p>Автор: @answer.Author.Name</p>
+                    <p>Рейтинг: @answer.Rating</p>
+                    <button class="btn btn-sm btn-outline-success" @onclick="() => Forum.VoteAnswer(answer.Id, 1)">+1</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Forum.VoteAnswer(answer.Id, -1)">-1</button>
+                </div>
+            </div>
+        }
+    }
+
+    <hr />
+    <h2>Добавить ответ</h2>
+    <EditForm Model="answerForm" OnValidSubmit="SaveAnswer">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <InputTextArea class="form-control" @bind-Value="answerForm.Text" rows="3" />
+            <ValidationMessage For="() => answerForm.Text" />
+        </div>
+        <button class="btn btn-primary" type="submit">Отправить ответ</button>
+    </EditForm>
+
+    <p class="mt-3"><a href="/">Вернуться к вопросам</a></p>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Question? question;
+    private AnswerForm answerForm = new AnswerForm();
+
+    protected override void OnParametersSet()
+    {
+        question = Forum.GetQuestion(Id);
+    }
+
+    private void SaveAnswer()
+    {
+        if (question == null)
+        {
+            return;
+        }
+
+        Forum.AddAnswer(question.Id, answerForm.Text);
+        answerForm.Text = "";
+        question = Forum.GetQuestion(Id);
+    }
+
+    private class AnswerForm
+    {
+        [Required(ErrorMessage = "Введите текст ответа")]
+        public string Text { get; set; } = "";
+    }
+}

@@ -1,0 +1,55 @@
+@page "/moderation"
+@using TodoServerApp.Data.Services
+@inject ForumService Forum
+
+<PageTitle>Модерация</PageTitle>
+
+<h1>Модерация контента</h1>
+<p>На этой странице можно скрывать вопросы и ответы, которые не подходят для форума, или возвращать их обратно.</p>
+<p><strong>Примечание:</strong> в учебной версии страница модерации открыта без авторизации.</p>
+
+<h2>Вопросы</h2>
+
+@foreach (var question in Forum.GetAllQuestions())
+{
+    <div class="card mb-2">
+        <div class="card-body">
+            <strong>@question.Title</strong>
+            <p>Автор: @question.Author.Name</p>
+            <p>Статус: @(question.IsHidden ? "Скрыт" : "Опубликован")</p>
+            @if (question.IsHidden)
+            {
+                <button class="btn btn-sm btn-success" @onclick="() => Forum.SetQuestionHidden(question.Id, false)">Вернуть на форум</button>
+            }
+            else
+            {
+                <button class="btn btn-sm btn-danger" @onclick="() => Forum.SetQuestionHidden(question.Id, true)">Скрыть вопрос</button>
+            }
+        </div>
+    </div>
+}
+
+<h2 class="mt-4">Ответы</h2>
+
+@foreach (var question in Forum.GetAllQuestions())
+{
+    @foreach (var answer in question.Answers)
+    {
+        <div class="card mb-2">
+            <div class="card-body">
+                <p><strong>Вопрос:</strong> @question.Title</p>
+                <p>@answer.Text</p>
+                <p>Автор: @answer.Author.Name</p>
+                <p>Статус: @(answer.IsHidden ? "Скрыт" : "Опубликован")</p>
+                @if (answer.IsHidden)
+                {
+                    <button class="btn btn-sm btn-success" @onclick="() => Forum.SetAnswerHidden(answer.Id, false)">Вернуть ответ</button>
+                }
+                else
+                {
+                    <button class="btn btn-sm btn-danger" @onclick="() => Forum.SetAnswerHidden(answer.Id, true)">Скрыть ответ</button>
+                }
+            </div>
+        </div>
+    }
+}

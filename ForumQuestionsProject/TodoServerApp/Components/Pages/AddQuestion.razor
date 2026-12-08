@@ -1,0 +1,48 @@
+@page "/questions/add"
+@using System.ComponentModel.DataAnnotations
+@using TodoServerApp.Data.Services
+@inject ForumService Forum
+@inject NavigationManager Navigation
+
+<PageTitle>Новый вопрос</PageTitle>
+
+<h1>Добавить вопрос</h1>
+
+<EditForm Model="form" OnValidSubmit="SaveQuestion">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Название вопроса</label>
+        <InputText class="form-control" @bind-Value="form.Title" />
+        <ValidationMessage For="() => form.Title" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Текст вопроса</label>
+        <InputTextArea class="form-control" @bind-Value="form.Text" rows="4" />
+        <ValidationMessage For="() => form.Text" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Опубликовать</button>
+    <a class="btn btn-secondary ms-2" href="/">Отмена</a>
+</EditForm>
+
+@code {
+    private QuestionForm form = new QuestionForm();
+
+    private void SaveQuestion()
+    {
+        Forum.AddQuestion(form.Title, form.Text);
+        Navigation.NavigateTo("/");
+    }
+
+    private class QuestionForm
+    {
+        [Required(ErrorMessage = "Введите название вопроса")]
+        public string Title { get; set; } = "";
+
+        [Required(ErrorMessage = "Введите текст вопроса")]
+        public string Text { get; set; } = "";
+    }
+}

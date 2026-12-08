@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+
+<div class="container mt-3">
+    <header>
+        <h2>Форум вопросов и ответов</h2>
+        <nav class="mb-3">
+            <NavLink href="/" Match="NavLinkMatch.All" class="me-3">Главная</NavLink>
+            <NavLink href="/questions/add" class="me-3">Добавить вопрос</NavLink>
+            <NavLink href="/moderation">Модерация</NavLink>
+        </nav>
+    </header>
+
+    <hr />
+    <main>
+        @Body
+    </main>
+</div>

@@ -1,0 +1,39 @@
+@page "/"
+@using TodoServerApp.Data.Services
+@inject ForumService Forum
+
+<PageTitle>Форум</PageTitle>
+
+<h1>Вопросы</h1>
+<p>Здесь пользователи могут задавать вопросы и делиться знаниями.</p>
+
+<p>
+    <a class="btn btn-primary" href="/questions/add">Добавить вопрос</a>
+</p>
+
+@if (Forum.GetQuestions().Count == 0)
+{
+    <p>Пока вопросов нет.</p>
+}
+else
+{
+    @foreach (var question in Forum.GetQuestions())
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                <a href="/questions/@question.Id"><strong>@question.Title</strong></a>
+            </div>
+            <div class="card-body">
+                <p>@question.Text</p>
+                <p>
+                    Автор: @question.Author.Name |
+                    Дата: @question.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                </p>
+                <p>Рейтинг: @question.Rating</p>
+                <button class="btn btn-sm btn-outline-success" @onclick="() => Forum.VoteQuestion(question.Id, 1)">+1</button>
+                <button class="btn btn-sm btn-outline-danger" @onclick="() => Forum.VoteQuestion(question.Id, -1)">-1</button>
+                <span class="ms-3">Ответов: @question.Answers.Count(answer => !answer.IsHidden)</span>
+            </div>
+        </div>
+    }
+}
